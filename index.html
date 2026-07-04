@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OYS Wild Honey — Deep Forest Heritage, Modern & Pure</title>
+<meta name="description" content="Raw wild honey harvested deep in Ghana's forests. Shop honey, wellness, skincare and gift bundles from OYS Wild Honey.">
+<link rel="icon" type="image/png" href="oys-favicon.png">
+
+<!-- Fonts: Fraunces (display, warm & characterful) + Manrope (clean body/UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<!-- AOS -->
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --cream:#FAF4E8;
+    --cream-deep:#F1E6D2;
+    --ink:#251C10;
+    --ink-soft:#5B4E3C;
+    --gold:#C68A2E;
+    --gold-light:#E9C57C;
+    --clay:#B5552B;
+    --forest:#2B3B2E;
+    --white:#FFFFFF;
+    --line:rgba(37,28,16,0.14);
+    --shadow: 0 30px 60px -35px rgba(37,28,16,0.35);
+    --radius: 22px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%;}
+  a{color:inherit;}
+  ul{list-style:none;}
+
+  h1,h2,h3,h4,.display{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .italic{font-style:italic;font-weight:500;}
+
+  .eyebrow{
+    font-family:'Manrope',sans-serif;
+    font-weight:700;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-size:0.78rem;
+    color:var(--clay);
+  }
+
+  .container{max-width:1360px;margin:0 auto;padding:0 clamp(1.25rem,4vw,3.5rem);}
+  .gold{color:var(--gold);}
+  .clay{color:var(--clay);}
+
+  section{position:relative;}
+  .section-head{max-width:640px;margin-bottom:3rem;}
+  .section-head h2{font-size:clamp(2.1rem,4vw,3.1rem);line-height:1.1;margin-top:0.6rem;}
+  .section-head p{color:var(--ink-soft);margin-top:1rem;font-size:1.05rem;}
+  .center{text-align:center;margin-left:auto;margin-right:auto;}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:0.6rem;
+    padding:1rem 2.1rem;
+    border-radius:100px;
+    font-weight:700;
+    font-size:0.92rem;
+    letter-spacing:0.02em;
+    text-decoration:none;
+    transition:0.25s ease;
+    border:1.5px solid transparent;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--ink);color:var(--cream);}
+  .btn-primary:hover{background:var(--clay);transform:translateY(-2px);}
+  .btn-outline{border-color:var(--ink);color:var(--ink);background:transparent;}
+  .btn-outline:hover{background:var(--ink);color:var(--cream);}
+  .btn-gold{background:var(--gold);color:var(--ink);}
+  .btn-gold:hover{background:var(--ink);color:var(--gold-light);transform:translateY(-2px);}
+
+  /* ============ PLACEHOLDER IMAGE BLOCKS ============ */
+  /* Swap these out: replace the parent element's background style or insert
+     an <img> tag where indicated by the data-caption text. */
+  .ph{
+    position:relative;
+    background:
+      repeating-linear-gradient(135deg, rgba(37,28,16,0.05) 0 2px, transparent 2px 14px),
+      linear-gradient(160deg, var(--cream-deep), #e4d3ae);
+    border:1.5px dashed rgba(37,28,16,0.35);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-soft);
+    text-align:center;
+    overflow:hidden;
+  }
+  .ph::before{
+    content:"\f030"; /* camera icon */
+    font-family:"Font Awesome 6 Free";font-weight:900;
+    display:block;font-size:1.6rem;color:var(--gold);
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-160%);
+  }
+  .ph span{
+    font-family:'Manrope',sans-serif;font-size:0.78rem;font-weight:700;
+    letter-spacing:0.03em; padding:0 1.2rem; line-height:1.4;
+    margin-top:1.4rem;
+  }
+
+  /* ============ TOP ANNOUNCEMENT BAR ============ */
+  .announce{
+    background:var(--forest);color:var(--cream);
+    text-align:center;font-size:0.85rem;font-weight:600;letter-spacing:0.02em;
+    padding:0.6rem 1rem;
+  }
+  .announce span{color:var(--gold-light);}
+
+  /* ============ HEADER / MEGA NAV ============ */
+  header.site{
+    background:rgba(250,244,232,0.92);
+    backdrop-filter:blur(10px);
+    position:sticky;top:0;z-index:900;
+    border-bottom:1px solid var(--line);
+  }
+  .nav-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem clamp(1.25rem,4vw,3.5rem);
+    gap:2rem;
+  }
+  .logo{
+    font-family:'Fraunces',serif;font-weight:600;font-size:1.6rem;
+    display:flex;flex-direction:column;line-height:1;
+  }
+  .logo.brand-mark{flex-direction:row;align-items:center;gap:0.7rem;}
+  .logo.brand-mark img{height:64px;width:auto;display:block;}
+  .logo.brand-mark .logo-type{display:flex;flex-direction:column;}
+  .logo small{font-family:'Manrope',sans-serif;font-weight:600;font-size:0.62rem;letter-spacing:0.18em;color:var(--clay);margin-top:0.3rem;}
+
+  .main-menu{display:flex;gap:2.1rem;align-items:center;}
+  .main-menu > li{position:relative;}
+  .main-menu > li > a{
+    font-weight:700;font-size:0.92rem;text-decoration:none;
+    padding:0.5rem 0;display:inline-flex;align-items:center;gap:0.35rem;
+  }
+  .main-menu > li > a i{font-size:0.65rem;color:var(--gold);}
+
+  .mega{
+    position:absolute;top:100%;left:50%;transform:translate(-50%,10px);
+    background:var(--white);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:1.6rem;min-width:240px;
+    opacity:0;visibility:hidden;transition:0.2s ease;
+    display:flex;flex-direction:column;gap:0.55rem;
+    z-index:50;
+  }
+  .main-menu > li:hover .mega{opacity:1;visibility:visible;transform:translate(-50%,0);}
+  .mega a{font-size:0.9rem;font-weight:500;padding:0.3rem 0;text-decoration:none;color:var(--ink-soft);border-bottom:1px solid transparent;}
+  .mega a:hover{color:var(--clay);}
+  .mega .mega-head{font-family:'Fraunces',serif;font-style:italic;font-size:1rem;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:0.5rem;margin-bottom:0.2rem;}
+
+  .nav-actions{display:flex;align-items:center;gap:1.3rem;}
+  .nav-actions a{font-size:1.05rem;text-decoration:none;}
+  .nav-phone{font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;}
+  .nav-phone i{color:var(--gold);}
+  .cart-pill{
+    display:flex;align-items:center;gap:0.5rem;
+    background:var(--ink);color:var(--cream);
+    padding:0.55rem 1.1rem;border-radius:100px;font-weight:700;font-size:0.85rem;
+    text-decoration:none;
+  }
+  .burger{display:none;font-size:1.4rem;background:none;border:none;color:var(--ink);cursor:pointer;}
+
+  @media (max-width:1050px){
+    .main-menu, .nav-phone{display:none;}
+    .burger{display:block;}
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    padding:clamp(3rem,7vw,6rem) 0 4rem;
+    background:radial-gradient(circle at 85% 20%, rgba(198,138,46,0.18), transparent 55%), var(--cream);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:3.5rem;align-items:center;
+  }
+  .hero-copy p.eyebrow{margin-bottom:1.1rem;}
+  .hero-copy h1{font-size:clamp(2.6rem,5.4vw,4.4rem);line-height:1.04;}
+  .hero-copy .lede{font-size:1.15rem;color:var(--ink-soft);max-width:480px;margin:1.6rem 0 2.3rem;}
+  .hero-cta{display:flex;gap:1rem;flex-wrap:wrap;}
+  .hero-stats{display:flex;gap:2.2rem;margin-top:3rem;flex-wrap:wrap;}
+  .hero-stats div strong{font-family:'Fraunces',serif;font-size:1.8rem;display:block;}
+  .hero-stats div span{font-size:0.8rem;color:var(--ink-soft);}
+
+  .hero-visual{position:relative;height:560px;}
+  .hero-slide{
+    position:absolute;inset:0;border-radius:var(--radius);
+    opacity:0;transition:opacity 1.1s ease;
+  }
+  .hero-slide.active{opacity:1;}
+  .hero-slide .ph{position:absolute;inset:0;border-radius:var(--radius);}
+  .hero-badge{
+    position:absolute;bottom:-1.6rem;left:-1.6rem;
+    background:var(--white);border-radius:18px;box-shadow:var(--shadow);
+    padding:1.1rem 1.4rem;display:flex;align-items:center;gap:0.8rem;
+    max-width:230px;
+  }
+  .hero-badge i{color:var(--gold);font-size:1.4rem;}
+  .hero-badge strong{display:block;font-family:'Fraunces',serif;font-size:1rem;}
+  .hero-badge span{font-size:0.78rem;color:var(--ink-soft);}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{height:380px;margin-top:1rem;}
+    .hero-badge{left:1rem;bottom:-1.2rem;}
+  }
+
+  /* ============ TRUST BADGES ============ */
+  .trust-badges{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2.6rem 0;}
+  .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center;}
+  .trust-grid div{display:flex;flex-direction:column;align-items:center;gap:0.7rem;}
+  .trust-grid i{font-size:1.7rem;color:var(--gold);}
+  .trust-grid strong{font-family:'Fraunces',serif;font-size:1.05rem;}
+  .trust-grid span{font-size:0.8rem;color:var(--ink-soft);}
+  @media (max-width:800px){.trust-grid{grid-template-columns:repeat(2,1fr);}}
+
+  /* ============ SHOP BY CATEGORY ============ */
+  .categories{padding:6rem 0;}
+  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;}
+  .cat-card{
+    border-radius:var(--radius);overflow:hidden;position:relative;
+    height:340px;box-shadow:var(--shadow);
+    transition:transform 0.4s ease;
+  }
+  .cat-card:hover{transform:translateY(-8px);}
+  .cat-card .ph{position:absolute;inset:0;}
+  .cat-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(37,28,16,0) 40%, rgba(37,28,16,0.78) 100%);
+    display:flex;flex-direction:column;justify-content:flex-end;padding:1.6rem;
+  }
+  .cat-overlay h3{color:var(--white);font-size:1.4rem;}
+  .cat-overlay a{color:var(--gold-light);font-size:0.82rem;font-weight:700;text-decoration:none;margin-top:0.4rem;display:inline-block;}
+  @media (max-width:900px){.cat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.cat-grid{grid-template-columns:1fr;}}
+
+  /* ============ HONEYCOMB FLAVOR (kept effect, restyled light) ============ */
+  .honeycomb-section{background:var(--forest);color:var(--cream);padding:6rem 0;}
+  .honeycomb-section .section-head h2, .honeycomb-section .section-head p{color:var(--cream);}
+  .honeycomb-section .section-head p{opacity:0.75;}
+  .comb-container{display:flex;flex-wrap:wrap;gap:1.7rem;justify-content:center;margin-top:1rem;}
+  .comb-cell{
+    width:170px;height:190px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(233,197,124,0.4);
+    clip-path:polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:1.4rem;transition:0.2s;will-change:transform;
+  }
+  .comb-cell i{font-size:2.1rem;color:var(--gold-light);margin-bottom:0.7rem;}
+  .comb-cell .flavor-note{font-size:0.85rem;opacity:0;transition:0.2s;font-weight:600;}
+  .comb-cell:hover{background:var(--gold);}
+  .comb-cell:hover i{color:var(--forest);}
+  .comb-cell:hover .flavor-note{opacity:1;color:var(--forest);}
+
+  /* ============ FEATURED PRODUCTS ============ */
+  .products{padding:6rem 0;background:var(--cream-deep);}
+  .prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;}
+  .prod-card{
+    background:var(--white);border-radius:20px;overflow:hidden;
+    box-shadow:0 20px 40px -30px rgba(37,28,16,0.4);
+    transition:transform 0.35s ease;
+  }
+  .prod-card:hover{transform:translateY(-6px);}
+  .prod-card .ph{height:220px;}
+  .prod-body{padding:1.3rem 1.4rem 1.6rem;}
+  .prod-body .stars{color:var(--gold);font-size:0.8rem;margin-bottom:0.5rem;}
+  .prod-body h4{font-size:1.15rem;margin-bottom:0.3rem;}
+  .prod-body .price{font-weight:800;color:var(--clay);margin:0.5rem 0 1rem;}
+  .prod-body .btn{width:100%;justify-content:center;padding:0.75rem 1rem;font-size:0.82rem;}
+  @media (max-width:1000px){.prod-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.prod-grid{grid-template-columns:1fr;}}
+
+  /* ============ OUR STORY (about split) ============ */
+  .story{display:grid;grid-template-columns:1fr 1fr;min-height:640px;background:var(--white);}
+  .story-visual{position:relative;}
+  .story-visual .ph{position:absolute;inset:0;}
+  .story-copy{padding:5rem clamp(2rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:center;}
+  .story-copy h2{font-size:clamp(2rem,4vw,3rem);margin:0.8rem 0 1.4rem;}
+  .story-copy p{color:var(--ink-soft);margin-bottom:1.1rem;}
+  .gold-quote{
+    border-left:3px solid var(--gold);padding-left:1.6rem;margin:1.6rem 0;
+    font-family:'Fraunces',serif;font-style:italic;font-size:1.15rem;color:var(--ink);
+  }
+  @media (max-width:900px){.story{grid-template-columns:1fr;}.story-visual{height:340px;}}
+
+  /* ============ PROCESS TIMELINE ============ */
+  .process{padding:6rem 0;}
+  .timeline-step{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center;margin-bottom:4.5rem;}
+  .timeline-step:nth-child(even) .step-image{order:2;}
+  .step-image{height:360px;border-radius:var(--radius);overflow:hidden;}
+  .step-image .ph{height:100%;}
+  .step-text .eyebrow{margin-bottom:0.6rem;}
+  .step-text h3{font-size:1.8rem;margin-bottom:0.8rem;}
+  .step-text p{color:var(--ink-soft);}
+  @media (max-width:800px){.timeline-step, .timeline-step:nth-child(even) .step-image{grid-template-columns:1fr;order:0;}}
+
+  /* ============ VISIT OUR SHOPS ============ */
+  .stores{padding:6rem 0;background:var(--forest);color:var(--cream);}
+  .stores .section-head h2, .stores .section-head p{color:var(--cream);}
+  .stores .section-head p{opacity:0.75;}
+  .store-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem;margin-bottom:3rem;}
+  .store-card{background:rgba(255,255,255,0.05);border:1px solid rgba(233,197,124,0.25);border-radius:var(--radius);overflow:hidden;}
+  .store-card .ph{height:200px;}
+  .store-info{padding:1.6rem 1.8rem;}
+  .store-info h3{color:var(--cream);font-size:1.35rem;margin-bottom:0.6rem;}
+  .store-info p{font-size:0.9rem;opacity:0.85;margin-bottom:0.3rem;}
+  .store-info p i{color:var(--gold-light);width:18px;}
+  .store-info a.map-link{color:var(--gold-light);font-weight:700;font-size:0.82rem;text-decoration:none;display:inline-block;margin-top:0.7rem;}
+  #oys-map{height:380px;border-radius:var(--radius);overflow:hidden;border:2px solid var(--gold);}
+  @media (max-width:800px){.store-grid{grid-template-columns:1fr;}}
+
+  /* ============ REVIEWS ============ */
+  .reviews{padding:6rem 0;}
+  .review-track{display:flex;gap:1.6rem;overflow-x:auto;padding-bottom:1.5rem;scroll-snap-type:x mandatory;}
+  .review-card{
+    min-width:320px;scroll-snap-align:start;
+    background:var(--white);border-radius:20px;padding:2rem;
+    box-shadow:0 20px 40px -30px rgba(37,28,16,0.35);
+  }
+  .review-card .stars{color:var(--gold);margin-bottom:0.8rem;}
+  .review-card p{color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.2rem;}
+  .review-card strong{font-family:'Fraunces',serif;}
+  .review-card span{font-size:0.78rem;color:var(--ink-soft);display:block;}
+
+  /* ============ CTA / SHIPPING ============ */
+  .cta-section{padding:6rem 0;text-align:center;background:linear-gradient(160deg, var(--gold-light), var(--gold));}
+  .cta-section h2{font-size:clamp(2rem,4.5vw,3.2rem);}
+  .cta-section p{max-width:520px;margin:1rem auto 2rem;color:#4a3312;}
+  .shipping-widget{
+    background:var(--white);max-width:560px;margin:0 auto 2rem;padding:1.6rem;
+    border-radius:100px;display:flex;gap:0.7rem;box-shadow:var(--shadow);
+  }
+  .shipping-widget select,.shipping-widget input{
+    border:none;background:var(--cream-deep);padding:0.8rem 1.1rem;border-radius:100px;flex:1;font-family:'Manrope',sans-serif;
+  }
+  @media (max-width:560px){.shipping-widget{flex-direction:column;border-radius:22px;}}
+
+  /* ============ FOOTER ============ */
+  footer.site{background:var(--ink);color:var(--cream);padding:5rem 0 0;}
+  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:2.5rem;padding-bottom:3rem;border-bottom:1px solid rgba(255,255,255,0.12);}
+  .footer-brand .logo{color:var(--cream);}
+  .footer-brand p{color:rgba(250,244,232,0.65);font-size:0.9rem;margin:1rem 0 1.4rem;max-width:280px;}
+  .footer-social{display:flex;gap:0.8rem;}
+  .footer-social a{
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);
+    display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--cream);
+  }
+  .footer-col h5{font-family:'Manrope',sans-serif;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-light);margin-bottom:1.1rem;}
+  .footer-col a{display:block;color:rgba(250,244,232,0.75);font-size:0.9rem;text-decoration:none;margin-bottom:0.7rem;}
+  .footer-col a:hover{color:var(--gold-light);}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+    padding:1.6rem 0;font-size:0.82rem;color:rgba(250,244,232,0.6);
+  }
+  .payment-icons{display:flex;gap:0.7rem;font-size:1.4rem;color:rgba(250,244,232,0.55);}
+  .designer-credit{text-align:center;padding:1.2rem 0 1.6rem;font-size:0.85rem;border-top:1px solid rgba(255,255,255,0.08);color:rgba(250,244,232,0.6);}
+  .designer-credit i{color:var(--gold-light);}
+  @media (max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.footer-grid{grid-template-columns:1fr;}}
+
+  /* ============ FLOATING ELEMENTS ============ */
+  .whatsapp-float{
+    position:fixed;bottom:90px;right:26px;background:#25D366;width:58px;height:58px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:white;font-size:1.9rem;
+    box-shadow:0 14px 28px rgba(0,0,0,0.22);z-index:1001;transition:0.2s;text-decoration:none;
+  }
+  .whatsapp-float:hover{background:#128C7E;transform:scale(1.08);}
+
+  .quick-cart{
+    position:fixed;bottom:0;left:0;width:100%;
+    background:rgba(37,28,16,0.94);backdrop-filter:blur(10px);color:var(--cream);
+    padding:0.8rem 2rem;display:flex;justify-content:space-between;align-items:center;
+    font-size:0.9rem;z-index:1000;border-top:1px solid var(--gold);flex-wrap:wrap;
+  }
+  .quick-cart .price{color:var(--gold-light);font-weight:700;margin:0 1.4rem;}
+  .quick-cart i{color:var(--gold-light);margin-right:0.5rem;}
+  .quick-cart a{color:var(--cream);text-decoration:none;font-weight:700;}
+
+  [data-aos]{}
+</style>
+</head>
+<body>
+
+  <!-- ============ ANNOUNCEMENT BAR ============ -->
+  <div class="announce">Free delivery in Accra &amp; Takoradi on orders over <span>₵300</span> · Nationwide shipping available</div>
+
+  <!-- ============ HEADER / MEGA NAV ============ -->
+  <header class="site">
+    <div class="nav-row">
+      <div class="logo brand-mark">
+        <img src="oys-logo-main.png" alt="OYS Wild Honey — Wild Virgin Honey logo">
+        <div class="logo-type"><small>DEEP FOREST HERITAGE · EST. 1998</small></div>
+      </div>
+
+      <ul class="main-menu">
+        <li><a href="#shop">Honey <i class="fas fa-chevron-down"></i></a>
+          <div class="mega">
+            <div class="mega-head">Shop Honey</div>
+            <a href="#">All Wild Honeys</a>
+            <a href="#">Deep Forest Raw Honey</a>
+            <a href="#">Creamed Honey</a>
+            <a href="#">Infused Honey (Ginger, Moringa, Black Seed)</a>
+            <a href="#">Raw Honeycomb</a>
+            <a href="#">Gift Jars</a>
+          </div>
+        </li>
+        <li><a href="#wellness">Wellness &amp; Nutrition <i class="fas fa-chevron-down"></i></a>
+          <div class="mega">
+            <div class="mega-head">Health &amp; Nutrition</div>
+            <a href="#">Bee Pollen</a>
+            <a href="#">Propolis</a>
+            <a href="#">Immune Support Blends</a>
+            <a href="#">For Coughs &amp; Sore Throats</a>
+          </div>
+        </li>
+        <li><a href="#skincare">Skincare &amp; Body <i class="fas fa-chevron-down"></i></a>
+          <div class="mega">
+            <div class="mega-head">Body Care</div>
+            <a href="#">Honey Soap</a>
+            <a href="#">Lip Balm</a>
+            <a href="#">Body Butter</a>
+            <a href="#">Hair Masks</a>
+          </div>
+        </li>
+        <li><a href="#gifts">Gifts &amp; Bundles</a></li>
+        <li><a href="#story">About</a></li>
+        <li><a href="#stores">Locations</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#" aria-label="Search"><i class="fas fa-magnifying-glass"></i></a>
+        <div class="nav-phone"><i class="fas fa-phone-alt"></i> 024 539 9914</div>
+        <a href="https://wa.me/233541352369" target="_blank" class="cart-pill"><i class="fas fa-bag-shopping"></i> Order</a>
+        <button class="burger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy" data-aos="fade-right" data-aos-duration="900">
+        <img src="oys-logo-main.png" alt="OYS Wild Honey — Wild Virgin Honey" style="width:min(320px,70%);margin-bottom:1.5rem;">
+        <p class="eyebrow"><i class="fas fa-leaf"></i> Original OYS Wild Honey · 100% Wild</p>
+        <h1>Straight from the<br><span class="italic gold">deep forest.</span></h1>
+        <p class="lede">Raw, unprocessed and never sugared — harvested from untouched Ghanaian forest areas. The best choice for the family.</p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2rem;">
+          <li style="font-weight:700;font-size:0.95rem;"><i class="fas fa-check" style="color:var(--gold);margin-right:0.6rem;"></i>Raw &amp; Unprocessed</li>
+          <li style="font-weight:700;font-size:0.95rem;"><i class="fas fa-check" style="color:var(--gold);margin-right:0.6rem;"></i>No Added Sugar</li>
+          <li style="font-weight:700;font-size:0.95rem;"><i class="fas fa-check" style="color:var(--gold);margin-right:0.6rem;"></i>Sourced From Wild Forest Areas</li>
+        </ul>
+        <div class="hero-cta">
+          <a href="#shop" class="btn btn-primary">Shop Online</a>
+          <a href="#story" class="btn btn-outline">Learn About Our Honey</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>25+</strong><span>Years of harvest</span></div>
+          <div><strong>30+</strong><span>Wild honey varieties</span></div>
+          <div><strong>1,200+</strong><span>Happy families</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-aos="fade-left" data-aos-duration="900">
+        <div class="hero-slide active"><div class="ph"><span>HERO PHOTO 1 — jar of raw honey with dipper, warm forest-light background</span></div></div>
+        <div class="hero-slide"><div class="ph"><span>HERO PHOTO 2 — honeycomb close-up dripping with honey</span></div></div>
+        <div class="hero-slide"><div class="ph"><span>HERO PHOTO 3 — Acquaye family harvesting in the forest</span></div></div>
+        <div class="hero-badge">
+          <i class="fas fa-award"></i>
+          <div><strong>Lab-Tested Purity</strong><span>Every batch verified raw &amp; unheated</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRUST BADGES ============ -->
+  <section class="trust-badges">
+    <div class="container trust-grid">
+      <div data-aos="fade-up"><i class="fas fa-map-location-dot"></i><strong>Made in Ghana</strong><span>Sourced deep in Ghanaian forest</span></div>
+      <div data-aos="fade-up" data-aos-delay="80"><i class="fas fa-seedling"></i><strong>100% Raw &amp; Wild</strong><span>Never farmed, never fed</span></div>
+      <div data-aos="fade-up" data-aos-delay="160"><i class="fas fa-flask"></i><strong>Lab-Tested Purity</strong><span>No additives, no chemicals</span></div>
+      <div data-aos="fade-up" data-aos-delay="240"><i class="fas fa-heart"></i><strong>Loved Since 1998</strong><span>A family remedy, now a trusted brand</span></div>
+    </div>
+  </section>
+
+  <!-- ============ SHOP BY CATEGORY ============ -->
+  <section class="categories" id="shop">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Shop OYS Wild Honey</p>
+        <h2>Everything from the <span class="italic gold">forest</span> to your table</h2>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card" data-aos="zoom-in">
+          <div class="ph"><span>CATEGORY PHOTO — Wild Honey jars lineup</span></div>
+          <div class="cat-overlay"><h3>Wild Honey</h3><a href="#">Shop the range →</a></div>
+        </div>
+        <div class="cat-card" data-aos="zoom-in" data-aos-delay="80">
+          <div class="ph"><span>CATEGORY PHOTO — Bee pollen, propolis jars</span></div>
+          <div class="cat-overlay"><h3>Wellness &amp; Nutrition</h3><a href="#">Shop the range →</a></div>
+        </div>
+        <div class="cat-card" data-aos="zoom-in" data-aos-delay="160">
+          <div class="ph"><span>CATEGORY PHOTO — Honey soap &amp; skincare flatlay</span></div>
+          <div class="cat-overlay"><h3>Skincare &amp; Body</h3><a href="#">Shop the range →</a></div>
+        </div>
+        <div class="cat-card" data-aos="zoom-in">
+          <div class="ph"><span>CATEGORY PHOTO — Gift box with ribbon</span></div>
+          <div class="cat-overlay"><h3>Gifts &amp; Bundles</h3><a href="#">Shop the range →</a></div>
+        </div>
+        <div class="cat-card" data-aos="zoom-in" data-aos-delay="80">
+          <div class="ph"><span>CATEGORY PHOTO — Bulk honey drums for wholesale</span></div>
+          <div class="cat-overlay"><h3>Bulk &amp; Wholesale</h3><a href="#">Enquire →</a></div>
+        </div>
+        <div class="cat-card" data-aos="zoom-in" data-aos-delay="160">
+          <div class="ph"><span>CATEGORY PHOTO — Beekeeper in the forest</span></div>
+          <div class="cat-overlay"><h3>Learn About Honey</h3><a href="#">Read the journal →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HONEYCOMB FLAVOR (interactive tilt kept) ============ -->
+  <section class="honeycomb-section">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Taste the Forest</p>
+        <h2>Hover the <span class="gold">Honeycomb</span></h2>
+        <p>Every jar carries the character of the season it was harvested in.</p>
+      </div>
+      <div class="comb-container" id="honeycomb">
+        <div class="comb-cell" data-aos="flip-left"><i class="fas fa-droplet"></i><span class="flavor-note">wild berry</span></div>
+        <div class="comb-cell" data-aos="flip-left" data-aos-delay="100"><i class="fas fa-leaf"></i><span class="flavor-note">eucalyptus</span></div>
+        <div class="comb-cell" data-aos="flip-left" data-aos-delay="200"><i class="fas fa-tree"></i><span class="flavor-note">mahogany</span></div>
+        <div class="comb-cell" data-aos="flip-left" data-aos-delay="300"><i class="fas fa-wind"></i><span class="flavor-note">orange blossom</span></div>
+        <div class="comb-cell" data-aos="flip-left" data-aos-delay="400"><i class="fas fa-mountain"></i><span class="flavor-note">highland spice</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURED PRODUCTS ============ -->
+  <section class="products">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Best Sellers</p>
+        <h2>Featured <span class="italic gold">Products</span></h2>
+      </div>
+      <div class="prod-grid">
+        <div class="prod-card" data-aos="fade-up">
+          <div class="ph"><span>PRODUCT PHOTO — Deep Forest Raw Honey 500g jar</span></div>
+          <div class="prod-body">
+            <div class="stars">★★★★★ <span style="color:var(--ink-soft);">(24)</span></div>
+            <h4>Deep Forest Raw Honey</h4>
+            <div class="price">₵85.00 · 500g</div>
+            <a href="https://wa.me/233541352369" class="btn btn-gold">Order via WhatsApp</a>
+          </div>
+        </div>
+        <div class="prod-card" data-aos="fade-up" data-aos-delay="80">
+          <div class="ph"><span>PRODUCT PHOTO — Raw Honeycomb block on plate</span></div>
+          <div class="prod-body">
+            <div class="stars">★★★★★ <span style="color:var(--ink-soft);">(11)</span></div>
+            <h4>Raw Honeycomb</h4>
+            <div class="price">₵60.00 · 250g</div>
+            <a href="https://wa.me/233541352369" class="btn btn-gold">Order via WhatsApp</a>
+          </div>
+        </div>
+        <div class="prod-card" data-aos="fade-up" data-aos-delay="160">
+          <div class="ph"><span>PRODUCT PHOTO — Ginger-infused honey jar</span></div>
+          <div class="prod-body">
+            <div class="stars">★★★★☆ <span style="color:var(--ink-soft);">(9)</span></div>
+            <h4>Ginger-Infused Honey</h4>
+            <div class="price">₵95.00 · 400g</div>
+            <a href="https://wa.me/233541352369" class="btn btn-gold">Order via WhatsApp</a>
+          </div>
+        </div>
+        <div class="prod-card" data-aos="fade-up" data-aos-delay="240">
+          <div class="ph"><span>PRODUCT PHOTO — Honey soap bar wrapped in kraft paper</span></div>
+          <div class="prod-body">
+            <div class="stars">★★★★★ <span style="color:var(--ink-soft);">(17)</span></div>
+            <h4>Honey &amp; Shea Soap</h4>
+            <div class="price">₵35.00 · Bar</div>
+            <a href="https://wa.me/233541352369" class="btn btn-gold">Order via WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OUR STORY ============ -->
+  <section class="story" id="story">
+    <div class="story-visual" data-aos="fade-right">
+      <div class="ph"><span>PORTRAIT PHOTO — Acquaye family, est. 1998</span></div>
+    </div>
+    <div class="story-copy" data-aos="fade-left">
+      <p class="eyebrow">Our Story</p>
+      <h2>A Miracle in Every Jar</h2>
+      <p>At OYS Wild Honey, our journey didn't start in a boardroom — it started at home. When our first daughter, Kiki Jnr, struggled with severe breathing allergies, the Acquaye Family searched everywhere for a remedy. A friend led us to a local honey seller, and through the grace of the Almighty, the purity of that honey brought our daughter complete healing.</p>
+      <div class="gold-quote">Realizing the market was flooded with "bad" honey, we felt a calling. We traveled to the source and discovered the secret: true wild honey. Our honey isn't farmed — we place boxes deep within the forest, allowing bees to hive naturally, undisturbed by chemicals or human interference.</div>
+      <p>Today, OYS Wild Honey is trusted by those who demand the best — from the top managerial teams at Diamond Group Ghana to navy officers, doctors, and teachers across the globe.</p>
+    </div>
+  </section>
+
+  <!-- ============ FOREST-TO-JAR PROCESS ============ -->
+  <section class="process">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Forest-to-Jar Integrity</p>
+        <h2>How each jar is made</h2>
+      </div>
+      <div class="timeline-step" data-aos="fade-up">
+        <div class="step-image"><div class="ph"><span>PROCESS PHOTO — Hive box placed deep in the forest</span></div></div>
+        <div class="step-text"><p class="eyebrow">Step 1</p><h3>Deep Forest</h3><p>We place boxes far from farms, where bees collect wild nectar undisturbed by pesticides.</p></div>
+      </div>
+      <div class="timeline-step" data-aos="fade-up">
+        <div class="step-image"><div class="ph"><span>PROCESS PHOTO — Natural honeycomb inside hive</span></div></div>
+        <div class="step-text"><p class="eyebrow">Step 2</p><h3>Natural Hive</h3><p>Bees build comb undisturbed — no chemicals, no artificial feeding, no shortcuts.</p></div>
+      </div>
+      <div class="timeline-step" data-aos="fade-up">
+        <div class="step-image"><div class="ph"><span>PROCESS PHOTO — Family hand-harvesting comb</span></div></div>
+        <div class="step-text"><p class="eyebrow">Step 3</p><h3>Hand Harvest</h3><p>Small batches, hand-cut and crushed &amp; strained — never heated, packed by the Acquaye family.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VISIT OUR SHOPS ============ -->
+  <section class="stores" id="stores">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Visit Us</p>
+        <h2>Our Honey Shops</h2>
+        <p>Come taste before you buy — both locations stock the full OYS range.</p>
+      </div>
+      <div class="store-grid">
+        <div class="store-card" data-aos="fade-right">
+          <div class="ph"><span>STORE PHOTO — Takoradi shopfront</span></div>
+          <div class="store-info">
+            <h3>OYS Wild Honey — Takoradi</h3>
+            <p><i class="fas fa-location-dot"></i> Market Circle Area, Takoradi, Ghana</p>
+            <p><i class="fas fa-phone"></i> +233 54 135 2369</p>
+            <p><i class="fas fa-clock"></i> Mon – Sat, 9:00am – 6:00pm</p>
+            <a class="map-link" href="#oys-map">See map below →</a>
+          </div>
+        </div>
+        <div class="store-card" data-aos="fade-left">
+          <div class="ph"><span>STORE PHOTO — Accra shopfront / stockist</span></div>
+          <div class="store-info">
+            <h3>OYS Wild Honey — Accra Stockist</h3>
+            <p><i class="fas fa-location-dot"></i> Osu, Accra, Ghana</p>
+            <p><i class="fas fa-phone"></i> +233 20 871 2193</p>
+            <p><i class="fas fa-clock"></i> Mon – Sat, 9:00am – 7:00pm</p>
+            <a class="map-link" href="#oys-map">See map below →</a>
+          </div>
+        </div>
+      </div>
+      <div id="oys-map"></div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="reviews">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Wall of Trust</p>
+        <h2>Let customers speak for us</h2>
+      </div>
+      <div class="review-track">
+        <div class="review-card" data-aos="fade-up">
+          <div class="stars">★★★★★</div>
+          <p>"OYS honey is the only pure honey I recommend to my patients — it's raw and it shows."</p>
+          <strong>Dr. Mensah</strong><span>Verified Buyer</span>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="80">
+          <div class="stars">★★★★★</div>
+          <p>"My family's health improved dramatically since we switched to OYS. We'll never go back."</p>
+          <strong>Cmdr. Adjei</strong><span>Ghana Navy</span>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="160">
+          <div class="stars">★★★★★</div>
+          <p>"We serve it in our officers' mess — the taste alone tells you it's the real thing."</p>
+          <strong>Navy HQ</strong><span>Verified Buyer</span>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="240">
+          <div class="stars">★★★★☆</div>
+          <p>"Ordered from the diaspora and it arrived well packed. The ginger honey is incredible."</p>
+          <strong>Ama K.</strong><span>London, UK</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA / SHIPPING ============ -->
+  <section class="cta-section" id="gifts">
+    <div class="container">
+      <h2>Order for Ghana or the Diaspora</h2>
+      <p>We ship nationwide across Ghana and internationally to the UK, US and Europe.</p>
+      <div class="shipping-widget" data-aos="fade-up">
+        <select><option>Ghana</option><option>UK</option><option>USA</option><option>Europe</option></select>
+        <input type="text" placeholder="Estimate shipping to your city">
+        <button class="btn btn-primary">Calculate</button>
+      </div>
+      <a href="https://wa.me/233541352369" class="btn btn-primary">Order via WhatsApp →</a>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo brand-mark"><img src="oys-logo-main.png" alt="OYS Wild Honey logo"></div>
+          <p>Raw, wild-harvested honey from the heart of Ghana's forests — trusted by families since 1998.</p>
+          <div class="footer-social">
+            <a href="https://web.facebook.com/profile.php?id=100070545562618" target="_blank"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://wa.me/233541352369" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://instagram.com/obaayaaserwaabankwa" target="_blank"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Shop</h5>
+          <a href="#">Wild Honey</a>
+          <a href="#">Wellness &amp; Nutrition</a>
+          <a href="#">Skincare &amp; Body</a>
+          <a href="#">Gifts &amp; Bundles</a>
+        </div>
+        <div class="footer-col">
+          <h5>About</h5>
+          <a href="#story">Our Story</a>
+          <a href="#stores">Locations</a>
+          <a href="#">Forest Journal</a>
+          <a href="#">Wholesale</a>
+        </div>
+        <div class="footer-col">
+          <h5>Contact</h5>
+          <a href="tel:+233245399914">024 539 9914</a>
+          <a href="tel:+233508287896">050 828 7896</a>
+          <a href="https://wa.me/233541352369" target="_blank"><i class="fab fa-whatsapp" style="margin-right:0.4rem;color:var(--gold-light);"></i>054 135 2369</a>
+          <a href="mailto:obaapaoys124@gmail.com">obaapaoys124@gmail.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© Original OYS Wild Honey — Wild Virgin Honey</div>
+        <div class="payment-icons">
+          <i class="fab fa-cc-visa"></i><i class="fab fa-cc-mastercard"></i><i class="fas fa-mobile-screen-button" title="Mobile Money"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ FLOATING ELEMENTS ============ -->
+  <a href="https://wa.me/233541352369" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  <div class="quick-cart">
+    <div><i class="fas fa-shopping-cart"></i> QUICK BUY · Deep Forest Raw Honey <span class="price">₵85.00</span></div>
+    <a href="https://wa.me/233541352369">Ship to Ghana / Diaspora <i class="fas fa-chevron-right"></i></a>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    (function(){
+      AOS.init({ once:false, duration:850 });
+
+      /* Hero slideshow */
+      const slides = document.querySelectorAll('.hero-slide');
+      let idx = 0;
+      setInterval(()=>{
+        slides[idx].classList.remove('active');
+        idx = (idx+1) % slides.length;
+        slides[idx].classList.add('active');
+      }, 4200);
+
+      /* 3D honeycomb hover tilt */
+      document.querySelectorAll('.comb-cell').forEach(cell=>{
+        cell.addEventListener('mousemove',(e)=>{
+          const rect = cell.getBoundingClientRect();
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
+          const cx = rect.width/2, cy = rect.height/2;
+          const rotateX = (y-cy)/15, rotateY = (cx-x)/15;
+          cell.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.07,1.07,1.07)`;
+        });
+        cell.addEventListener('mouseleave',()=>{ cell.style.transform='perspective(1000px) rotateX(0) rotateY(0) scale3d(1,1,1)'; });
+      });
+
+      /* 3D tilt for product & category cards too */
+      document.querySelectorAll('.prod-card, .cat-card').forEach(card=>{
+        card.addEventListener('mousemove',(e)=>{
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX-rect.left, y = e.clientY-rect.top;
+          const cx = rect.width/2, cy = rect.height/2;
+          const rotateX = (y-cy)/40, rotateY = (cx-x)/40;
+          card.style.transform = `translateY(-6px) perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+        card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+      });
+
+      /* Takoradi map (approx coords) */
+      const map = L.map('oys-map', {scrollWheelZoom:false}).setView([4.905,-1.760], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution:'&copy; OpenStreetMap, CartoDB'
+      }).addTo(map);
+      L.marker([4.905,-1.760]).addTo(map).bindPopup('<b>OYS Wild Honey — Takoradi</b>').openPopup();
+
+      /* GSAP subtle parallax on timeline images */
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.utils.toArray('.timeline-step').forEach((step,i)=>{
+        const img = step.querySelector('.step-image');
+        if(img) gsap.fromTo(img, {y: i%2===0?30:-30}, {y: i%2===0?-30:30, scrollTrigger:{trigger:step, scrub:1}});
+      });
+
+      /* Mobile burger toggle (simple show/hide of main menu) */
+      const burger = document.querySelector('.burger');
+      const menu = document.querySelector('.main-menu');
+      burger.addEventListener('click', ()=>{
+        const open = menu.style.display === 'flex';
+        menu.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:fixed;top:70px;left:0;right:0;background:var(--cream);padding:1.5rem;gap:1rem;box-shadow:0 20px 30px rgba(0,0,0,0.15);z-index:800;';
+      });
+    })();
+  </script>
+</body>
+</html>
